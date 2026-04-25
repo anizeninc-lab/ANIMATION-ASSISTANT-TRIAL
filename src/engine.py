@@ -34,20 +34,28 @@ class FreeTierAnimationEngine:
             self.log(f"Scene {sid}", "Quick Fix: Using cached asset.")
             return path
 
-        self.log(f"Scene {sid}", f"Generating animation... [Prompt: {scene['prompt'][:30]}...]")
+        # Style Prefix and Prompt Pack logic
+        base_style = self.settings.get("base_style", "Cartoon")
+        prompt_pack = self.settings.get("prompt_pack", "")
+        full_prompt = f"{base_style} style, {scene['prompt']}, {prompt_pack}"
+
+        self.log(f"Scene {sid}", f"Generating animation... [Prompt: {full_prompt[:50]}...]")
 
         # Free Tier Safeguard
         if sid > self.max_scenes:
             self.log(f"Scene {sid}", "Limit Reached: Using free-tier fallback placeholder.")
             return self.create_placeholder(sid, "gray")
 
+        # Platform-based Resolution logic
+        res = self.settings.get("resolution", "1280x720")
+
         # Simulate Generation (using ffmpeg to create actual playable video)
         try:
             # Simulate latency
             time.sleep(0.5)
             subprocess.run([
-                "ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=black:s=1280x720:d={scene.get('duration', 2)}",
-                "-vf", f"drawtext=text='Scene {sid}':fontcolor=white:fontsize=50:x=(w-text_w)/2:y=(h-text_h)/2",
+                "ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=black:s={res}:d={scene.get('duration', 2)}",
+                "-vf", f"drawtext=text='Scene {sid} ({res})':fontcolor=white:fontsize=50:x=(w-text_w)/2:y=(h-text_h)/2",
                 "-pix_fmt", "yuv420p", path
             ], check=True, capture_output=True)
             return path

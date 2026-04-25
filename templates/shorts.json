@@ -1,0 +1,11 @@
+{
+  "name": "shorts",
+  "settings": {
+    "aspect_ratio": "9:16",
+    "resolution": "1080x1920",
+    "voice": "male",
+    "max_duration_per_scene": 5
+  },
+  "prompt_pack": "high contrast, fast motion, bold visuals, cinematic",
+  "base_style": "Realistic"
+}

@@ -2,15 +2,41 @@
 import { useState } from 'react';
 
 export default function Home() {
+  const [currentProjectPath, setCurrentProjectPath] = useState('projects/the-lazy-mouse');
   const [projectData, setProjectData] = useState(null);
   const [status, setStatus] = useState('idle');
   const [logs, setLogs] = useState('');
   const [quickFix, setQuickFix] = useState(false);
+  const [savedScenes, setSavedScenes] = useState([]);
 
-  const fetchProject = async () => {
-    const resp = await fetch('http://localhost:5000/api/project?path=projects/the-lazy-mouse');
+  // New Project Wizard State
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [newProject, setNewProject] = useState({ name: '', story: '', template: 'kids_story' });
+
+  const fetchProject = async (path = currentProjectPath) => {
+    const resp = await fetch(`http://localhost:5000/api/project?path=${path}`);
     const data = await resp.json();
     setProjectData(data);
+    setCurrentProjectPath(path);
+  };
+
+  const createProject = async () => {
+    setStatus('processing');
+    const resp = await fetch('http://localhost:5000/api/create-project', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: newProject.name,
+        story: newProject.story,
+        templateName: newProject.template
+      })
+    });
+    const data = await resp.json();
+    if (data.status === 'success') {
+      setIsWizardOpen(false);
+      await fetchProject(data.path);
+    }
+    setStatus('idle');
   };
 
   const runProject = async (sceneId = null) => {
@@ -21,7 +47,7 @@ export default function Home() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          projectPath: 'projects/the-lazy-mouse',
+          projectPath: currentProjectPath,
           sceneId: sceneId,
           quickFix: quickFix
         })
@@ -43,7 +69,7 @@ export default function Home() {
     fetch('http://localhost:5000/api/open-folder', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ projectPath: 'projects/the-lazy-mouse' })
+      body: JSON.stringify({ projectPath: currentProjectPath })
     });
   };
 
@@ -55,6 +81,12 @@ export default function Home() {
         <div className="flex-1 space-y-6">
           <header className="flex justify-between items-center">
             <h1 className="text-3xl font-extrabold tracking-tight">🎬 Animation Workstation</h1>
+            <button
+              onClick={() => setIsWizardOpen(true)}
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-blue-700"
+            >
+              + New Project
+            </button>
             <div className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-bold border border-blue-200">
               FREE TIER MODE
             </div>
@@ -80,12 +112,20 @@ export default function Home() {
                       defaultValue={scene.prompt}
                     />
                   </div>
-                  <button
-                    onClick={() => runProject(scene.id)}
-                    className="self-center bg-white border border-slate-300 px-4 py-2 rounded-md text-sm font-bold hover:bg-slate-100 shadow-sm"
-                  >
-                    🔄 Regenerate
-                  </button>
+                  <div className="flex flex-col gap-2">
+                    <button
+                      onClick={() => runProject(scene.id)}
+                      className="bg-white border border-slate-300 px-4 py-2 rounded-md text-sm font-bold hover:bg-slate-100 shadow-sm"
+                    >
+                      🔄 Regenerate
+                    </button>
+                    <button
+                      onClick={() => setSavedScenes([...savedScenes, scene])}
+                      className="bg-slate-100 text-slate-600 px-4 py-1 rounded-md text-xs font-bold hover:bg-slate-200"
+                    >
+                      💾 Save Scene
+                    </button>
+                  </div>
                 </div>
               )) || <p className="text-slate-400 italic">Click 'Load Scenes' to view timeline</p>}
             </div>
@@ -121,6 +161,18 @@ export default function Home() {
             </pre>
           </section>
 
+          {/* Content Library */}
+          <section className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <h3 className="font-bold mb-4 flex items-center gap-2">✨ Saved Library</h3>
+            <div className="space-y-2 max-h-48 overflow-y-auto pr-2">
+              {savedScenes.length > 0 ? savedScenes.map((s, i) => (
+                <div key={i} className="text-xs p-2 bg-slate-50 rounded border border-slate-100 truncate cursor-pointer hover:bg-slate-100">
+                  {s.prompt}
+                </div>
+              )) : <p className="text-xs text-slate-400">No scenes saved yet.</p>}
+            </div>
+          </section>
+
           {/* Usage Dashboard */}
           <section className="bg-amber-50 border border-amber-200 p-4 rounded-xl">
              <h4 className="text-xs font-bold text-amber-800 mb-2">📊 FREE USAGE STATUS</h4>
@@ -134,6 +186,48 @@ export default function Home() {
           </section>
         </div>
       </div>
+
+      {/* New Project Modal */}
+      {isWizardOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl p-8 max-w-lg w-full space-y-4 shadow-2xl">
+            <h2 className="text-2xl font-bold">Create New Animation</h2>
+            <div>
+              <label className="block text-sm font-bold mb-1">Project Name</label>
+              <input
+                className="w-full p-2 border rounded-md"
+                value={newProject.name}
+                onChange={e => setNewProject({...newProject, name: e.target.value})}
+                placeholder="e.g. My Awesome Video"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-bold mb-1">Story Text</label>
+              <textarea
+                className="w-full p-2 border rounded-md h-32"
+                value={newProject.story}
+                onChange={e => setNewProject({...newProject, story: e.target.value})}
+                placeholder="Paste your story here (line by line for scenes)..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-bold mb-1">Template</label>
+              <select
+                className="w-full p-2 border rounded-md"
+                value={newProject.template}
+                onChange={e => setNewProject({...newProject, template: e.target.value})}
+              >
+                <option value="kids_story">Kids Story (16:9, Storybook Style)</option>
+                <option value="shorts">Shorts (9:16, Cinematic/Punchy)</option>
+              </select>
+            </div>
+            <div className="flex gap-4 pt-4">
+              <button onClick={() => setIsWizardOpen(false)} className="flex-1 py-2 border rounded-lg font-bold hover:bg-slate-50">Cancel</button>
+              <button onClick={createProject} className="flex-1 py-2 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700">Create</button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
