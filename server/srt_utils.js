@@ -7,6 +7,23 @@ function formatSrtTime(seconds) {
     return date.toISOString().substr(11, 8) + ',' + ms.toString().padStart(3, '0');
 }
 
+function wrapText(text, maxChars = 40) {
+    const words = text.split(' ');
+    let lines = [];
+    let currentLine = '';
+
+    words.forEach(word => {
+        if ((currentLine + word).length > maxChars) {
+            lines.push(currentLine.trim());
+            currentLine = word + ' ';
+        } else {
+            currentLine += word + ' ';
+        }
+    });
+    lines.push(currentLine.trim());
+    return lines.join('\n');
+}
+
 function generateSrt(scenes, outputPath) {
     let srtContent = '';
     let currentTime = 0;
@@ -16,9 +33,11 @@ function generateSrt(scenes, outputPath) {
         currentTime += scene.duration;
         const endTime = formatSrtTime(currentTime);
 
+        const polishedText = wrapText(scene.audio_text);
+
         srtContent += `${index + 1}\n`;
         srtContent += `${startTime} --> ${endTime}\n`;
-        srtContent += `${scene.audio_text}\n\n`;
+        srtContent += `${polishedText}\n\n`;
     });
 
     fs.writeFileSync(outputPath, srtContent);

@@ -4,6 +4,7 @@ import logging
 import argparse
 import subprocess
 import time
+import shutil
 from datetime import datetime
 
 # Tagged logging
@@ -95,6 +96,30 @@ class FreeTierAnimationEngine:
 
         return output
 
+    def generate_thumbnail(self, video_path):
+        self.log("Thumbnail", "Extracting video thumbnail...")
+        thumb_path = os.path.join(self.project_dir, "thumbnail.png")
+        subprocess.run([
+            "ffmpeg", "-y", "-i", video_path, "-ss", "00:00:01", "-vframes", "1", thumb_path
+        ], check=True, capture_output=True)
+        return thumb_path
+
+    def organize_exports(self, video_path, thumb_path):
+        date_str = datetime.now().strftime("%Y-%m-%d")
+        export_dir = os.path.join(os.path.dirname(self.project_dir), "exports", date_str)
+        os.makedirs(export_dir, exist_ok=True)
+
+        template = self.settings.get("name", "generic")
+        project_slug = self.data['project'].replace(" ", "_").lower()
+        filename = f"{template}_{project_slug}_v1.mp4"
+
+        dest_video = os.path.join(export_dir, filename)
+        shutil.copy2(video_path, dest_video)
+        shutil.copy2(thumb_path, os.path.join(export_dir, filename.replace(".mp4", ".png")))
+
+        self.log("Exporter", f"Export Pack ready in: {export_dir}")
+        return export_dir
+
     def run(self, target_scene=None, quick_fix=False):
         self.log("Engine", f"Production Start: {self.data['project']}")
         os.makedirs(self.output_dir, exist_ok=True)
@@ -116,6 +141,8 @@ class FreeTierAnimationEngine:
             final = self.stitch(all_scenes, audio)
         else:
             final = self.stitch(processed, audio)
+            thumb = self.generate_thumbnail(final)
+            self.organize_exports(final, thumb)
 
         self.log("Engine", f"SUCCESS: Final video at {final}")
 

@@ -31,11 +31,20 @@ The dashboard will be available at `http://localhost:3000`.
 ---
 
 ## 🎬 4. Running the Pipeline
-1. Navigate to the dashboard at `http://localhost:3000`.
-2. Paste your script into the text area.
-3. Select your preferred style (Cartoon, Anime, etc.) and aspect ratio.
-4. Click **🚀 Generate Video**.
-5. Once complete, click the **Download** button to save your MP4.
+
+### Quick Start (Fastest)
+1. Enter a story idea in the **⚡ Quick Start** box in the sidebar (e.g., "A robot learning to dance").
+2. Press **Enter**. The system will auto-generate a project and start production.
+
+### Detailed Workflow
+1. Click **+ New Project** and enter your script.
+2. Adjust prompts in the **📂 Scene Timeline**.
+3. Enable **Quick Fix Mode** if you are regenerating specific scenes.
+4. Click **🚀 Start Full Render**.
+
+### Managing Exports
+- Click **📤 Open Exports Gallery** to see your publish-ready files.
+- Each export includes the `.mp4` video, a `.png` thumbnail, and `.srt` subtitles.
 
 ## ❓ Troubleshooting
 - **CORS Errors**: Ensure the backend is running on port 5000.

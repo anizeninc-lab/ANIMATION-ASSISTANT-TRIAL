@@ -5,7 +5,6 @@ const path = require('path');
 const fs = require('fs');
 const { v4: uuidv4 } = require('uuid');
 const { spawn } = require('child_process');
-const { composeVideo } = require('./composer');
 const { generateSrt } = require('./srt_utils');
 
 const app = express();
@@ -74,6 +73,23 @@ app.post('/api/open-folder', (req, res) => {
     res.json({ status: 'success' });
 });
 
+app.post('/api/update-project', (req, res) => {
+    const { projectPath, scenes, settings } = req.body;
+    const safePath = path.normalize(projectPath).replace(/^(\.\.(\/|\\|$))+/, '');
+    const projectJsonPath = path.join(__dirname, '..', safePath, 'project.json');
+
+    if (!fs.existsSync(projectJsonPath)) {
+        return res.status(404).json({ error: "Project not found" });
+    }
+
+    const data = JSON.parse(fs.readFileSync(projectJsonPath, 'utf8'));
+    if (scenes) data.scenes = scenes;
+    if (settings) data.settings = { ...data.settings, ...settings };
+
+    fs.writeFileSync(projectJsonPath, JSON.stringify(data, null, 2));
+    res.json({ status: 'success' });
+});
+
 app.post('/api/run-project', (req, res) => {
     const { projectPath, preview, sceneId, quickFix } = req.body;
     const safePath = path.normalize(projectPath).replace(/^(\.\.(\/|\\|$))+/, '');
@@ -83,9 +99,10 @@ app.post('/api/run-project', (req, res) => {
     if (sceneId) args.push('--scene', sceneId);
     if (quickFix) args.push('--quick-fix');
 
-    console.log(`[Engine] Executing: python3 ${args.join(' ')}`);
+    const pythonCmd = process.env.PYTHON_PATH || 'python3';
+    console.log(`[Engine] Executing: ${pythonCmd} ${args.join(' ')}`);
 
-    const pythonProcess = spawn('python3', args);
+    const pythonProcess = spawn(pythonCmd, args);
 
     let output = '';
     pythonProcess.stdout.on('data', (data) => {
@@ -105,10 +122,24 @@ app.post('/api/run-project', (req, res) => {
             // After successful engine run, generate SRT if project.json exists
             try {
                 const data = JSON.parse(fs.readFileSync(projectJsonPath, 'utf8'));
-                const srtPath = path.join(path.dirname(projectJsonPath), 'subtitles.srt');
+                const projectDir = path.dirname(projectJsonPath);
+                const srtPath = path.join(projectDir, 'subtitles.srt');
                 generateSrt(data.scenes, srtPath);
+
+                // Export Pack logic
+                const dateStr = new Date().toISOString().split('T')[0];
+                const exportDir = path.join(__dirname, '../exports', dateStr);
+                if (fs.existsSync(exportDir)) {
+                    const projectSlug = data.project.replace(/ /g, '_').toLowerCase();
+                    const templateName = data.settings.name || 'generic';
+                    const filenameBase = `${templateName}_${projectSlug}_v1`;
+
+                    fs.copyFileSync(srtPath, path.join(exportDir, `${filenameBase}.srt`));
+                    fs.writeFileSync(path.join(exportDir, `${filenameBase}.txt`),
+                        data.scenes.map(s => s.audio_text).join('\n\n'));
+                }
             } catch (e) {
-                console.error("[SRT Error]", e);
+                console.error("[Post-Process Error]", e);
             }
             res.json({ status: 'success', logs: output });
         } else {

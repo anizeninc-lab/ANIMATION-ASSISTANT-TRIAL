@@ -5,7 +5,10 @@
     "max_scenes": 5,
     "max_duration_per_scene": 5,
     "quality": "720p",
-    "voice": "male"
+    "voice": "male",
+    "prompt_pack": "soft lighting, cartoon animals, bright colors, storybook style",
+    "base_style": "2D Cartoon",
+    "name": "kids_story"
   },
   "scenes": [
     {

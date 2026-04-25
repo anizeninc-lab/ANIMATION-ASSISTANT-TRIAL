@@ -8,6 +8,8 @@ export default function Home() {
   const [logs, setLogs] = useState('');
   const [quickFix, setQuickFix] = useState(false);
   const [savedScenes, setSavedScenes] = useState([]);
+  const [ideaQueue, setIdeaQueue] = useState([]);
+  const [exportPath, setExportPath] = useState('');
 
   // New Project Wizard State
   const [isWizardOpen, setIsWizardOpen] = useState(false);
@@ -41,6 +43,16 @@ export default function Home() {
 
   const runProject = async (sceneId = null) => {
     setStatus('processing');
+
+    // Save current UI state to backend before running
+    if (projectData) {
+      await fetch('http://localhost:5000/api/update-project', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectPath: currentProjectPath, scenes: projectData.scenes })
+      });
+    }
+
     setLogs(`Starting ${sceneId ? 'Scene ' + sceneId : 'Full'} Production...\n`);
     try {
       const resp = await fetch('http://localhost:5000/api/run-project', {
@@ -65,12 +77,16 @@ export default function Home() {
     }
   };
 
-  const openFolder = () => {
+  const openFolder = (path = currentProjectPath) => {
     fetch('http://localhost:5000/api/open-folder', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ projectPath: currentProjectPath })
+      body: JSON.stringify({ projectPath: path })
     });
+  };
+
+  const addToQueue = (idea) => {
+    setIdeaQueue([...ideaQueue, { id: Date.now(), text: idea, status: 'queued' }]);
   };
 
   return (
@@ -94,7 +110,16 @@ export default function Home() {
 
           {/* Video Preview */}
           <div className="aspect-video bg-black rounded-xl overflow-hidden shadow-2xl relative flex items-center justify-center border-4 border-slate-200">
-            <p className="text-slate-500">Video Preview Placeholder</p>
+            {status === 'completed' ? (
+              <video
+                controls
+                autoPlay
+                className="w-full h-full"
+                src={`http://localhost:5000/output/${currentProjectPath.split('/').pop()}/final_video.mp4`}
+              />
+            ) : (
+              <p className="text-slate-500 italic">Result will appear here after render</p>
+            )}
           </div>
 
           {/* Scene Timeline */}
@@ -109,7 +134,12 @@ export default function Home() {
                     <input className="w-full bg-transparent font-bold mb-1 border-none focus:ring-0" value={`Scene ${scene.id}`} readOnly />
                     <textarea
                       className="w-full text-sm text-slate-600 bg-white p-2 rounded border border-slate-200"
-                      defaultValue={scene.prompt}
+                      value={scene.prompt}
+                      onChange={(e) => {
+                        const newScenes = [...projectData.scenes];
+                        newScenes.find(s => s.id === scene.id).prompt = e.target.value;
+                        setProjectData({ ...projectData, scenes: newScenes });
+                      }}
                     />
                   </div>
                   <div className="flex flex-col gap-2">
@@ -134,6 +164,22 @@ export default function Home() {
 
         {/* Right: Sidebar & Logs */}
         <div className="w-96 space-y-6">
+          <section className="bg-blue-600 text-white p-6 rounded-xl shadow-lg">
+            <h3 className="font-bold mb-2 flex items-center gap-2">⚡ Quick Start</h3>
+            <input
+               onKeyDown={(e) => { if(e.key === 'Enter') { addToQueue(e.target.value); e.target.value = ''; }}}
+               className="w-full p-2 rounded text-slate-900 text-sm"
+               placeholder="Enter story idea..."
+            />
+            <div className="mt-4 space-y-2">
+              {ideaQueue.map(item => (
+                <div key={item.id} className="text-xs bg-blue-500/50 p-2 rounded flex justify-between">
+                  <span className="truncate w-40">{item.text}</span>
+                  <span className="opacity-70 italic">{item.status}</span>
+                </div>
+              ))}
+            </div>
+          </section>
           <section className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
             <h3 className="font-bold mb-4">⚙️ Production Panel</h3>
             <div className="space-y-4">
@@ -148,8 +194,11 @@ export default function Home() {
               >
                 🚀 Start Full Render
               </button>
-              <button onClick={openFolder} className="w-full bg-slate-800 text-white py-2 rounded-lg text-sm font-bold hover:bg-slate-900 shadow-md">
-                📂 Open Output Folder
+              <button onClick={() => openFolder()} className="w-full bg-slate-800 text-white py-2 rounded-lg text-sm font-bold hover:bg-slate-900 shadow-md">
+                📂 Open Project Folder
+              </button>
+              <button onClick={() => openFolder('exports')} className="w-full bg-emerald-600 text-white py-2 rounded-lg text-sm font-bold hover:bg-emerald-700 shadow-md">
+                📤 Open Exports Gallery
               </button>
             </div>
           </section>
