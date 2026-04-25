@@ -1,10 +1,10 @@
-# Project: The Lazy Mouse
+# Project: The Lazy Mouse (Hinglish Edition)
 
-## Script Pre-processing
+## Script Pre-processing (Hinglish)
 
 | Scene # | Visual Idea | Key Details | Emotion/Mood |
 | :--- | :--- | :--- | :--- |
-| **1** | A small, round, brown mouse sitting in front of a large, empty white plate with a few cheese crumbs. | **Character**: Tiny Brown Mouse (round, brown fur, big ears).<br>**Setting**: Cozy mouse hole.<br>**Angle**: Medium shot, eye-level. | Disappointed, Lazy |
+| **1** | A small, round, brown mouse sitting in front of a large, empty white plate with a few cheese crumbs. | **Character**: Tiny Brown Mouse.<br>**Setting**: Cozy mouse hole.<br>**Angle**: Medium shot. | Disappointed, Lazy |
 | **2** | Close-up of the mouse looking up thoughtfully, pondering its laziness. | **Character**: Tiny Brown Mouse.<br>**Setting**: Cozy mouse hole.<br>**Angle**: Close-up. | Contemplative |
 | **3** | The mouse yawns and curls up into a ball in the center of the empty plate, falling fast asleep. | **Character**: Tiny Brown Mouse.<br>**Setting**: Cozy mouse hole.<br>**Angle**: Wide shot. | Peaceful, Sleepy |
 
@@ -12,45 +12,38 @@
 - **Character Design**: "Tiny Brown Mouse": small, perfectly round body, soft brown fur, oversized ears, tiny pink nose.
 - **Style Tag**: `flat 2D cartoon style, friendly, simple lines, vibrant colors, minimalist background, thick outlines, no complex shading, 9:16 aspect ratio`
 
-## Recommended Free Pipeline
+## Recommended Free Pipeline (Updated)
 
 1.  **Script → Storyboard (Images)**:
-    *   **Tool**: [Leonardo.ai](https://leonardo.ai/) (Free tier gives 150 tokens daily).
-    *   **Action**: Use the "Image Generation" tool with the prompts provided below. Set aspect ratio to 9:16.
+    *   **Tool**: [Clipfly](https://www.clipfly.com/) or [Boords](https://boords.com/) (Free tier).
+    *   **Action**: Use the storyboard generation tools with the 2D cartoon style settings.
 2.  **Storyboard → Animation (Video)**:
-    *   **Tool**: [Kling AI](https://klingai.com/) (Free daily credits) or [Hailuo AI](https://www.hailuo.ai/video) (Currently free/beta).
-    *   **Action**: Upload your Leonardo image and use the "Image-to-Video" feature.
-3.  **Voiceover (Audio)**:
-    *   **Tool**: [ElevenLabs](https://elevenlabs.io/) (Free tier allows 10,000 chars/month).
-    *   **Action**: Select a "Cute" or "Lazy" sounding voice for the mouse and a "Narrator" voice for the VO.
+    *   **Tool**: [Pika Labs](https://pika.art/) or [Haiper AI](https://haiper.ai/) (Free/Beta tiers).
+    *   **Action**: Generate 45-second clips using image-to-video with the prompts below.
+3.  **Voiceover (Audio - Hinglish)**:
+    *   **Tool**: [Crikk](https://crikk.com/) or [Speechactors](https://speechactors.com/) (Free tiers for Hindi/English).
+    *   **Action**: Use the Hinglish script provided below.
 4.  **Final Assembly**:
-    *   **Tool**: [CapCut](https://www.capcut.com/) (Free web/desktop version).
-    *   **Action**: Layer the video clips, add the voiceover, and include some free "Lazy/Whimsical" background music from the CapCut library.
+    *   **Tool**: [CapCut](https://www.capcut.com/) or similar free editor.
+    *   **Output**: Save to `./output`.
 
 ## Prompts & Templates
 
-### Step 1: Leonardo.ai (Image Generation)
-*Use these to get your base frames. Keep the Style Tag at the end of every prompt.*
+### Step 1: Image Generation
+- **Scene 1**: `A tiny brown mouse with a perfectly round body and oversized ears sitting sadly in front of a giant empty white ceramic plate, flat 2D cartoon style, friendly, simple lines, 9:16.`
+- **Scene 2**: `Close up portrait of a tiny brown mouse looking up with a lazy expression, round body, flat 2D cartoon style, friendly, simple lines, 9:16.`
+- **Scene 3**: `A tiny brown mouse curled up and sleeping in the middle of a large empty white plate, 2D cartoon style, friendly, simple lines, 9:16.`
 
-- **Scene 1 Prompt**: `A tiny brown mouse with a perfectly round body and oversized ears sitting sadly in front of a giant empty white ceramic plate on a wooden floor, a few tiny crumbs left, flat 2D cartoon style, friendly, simple lines, vibrant colors, minimalist background, thick outlines, 9:16 aspect ratio.`
-- **Scene 2 Prompt**: `Close up portrait of a tiny brown mouse with big ears looking up at the ceiling with a thoughtful and lazy expression, round body, flat 2D cartoon style, friendly, simple lines, vibrant colors, minimalist background, thick outlines, 9:16 aspect ratio.`
-- **Scene 3 Prompt**: `A tiny brown mouse with a round body curled up in a ball and sleeping soundly in the middle of a large empty white plate, peaceful expression, flat 2D cartoon style, friendly, simple lines, vibrant colors, minimalist background, thick outlines, 9:16 aspect ratio.`
+### Step 2: Animation (Video)
+- **Scene 1 Motion**: `Mouse blinks slowly, looks at the plate and sighs, 2D animation.`
+- **Scene 2 Motion**: `Whiskers twitch slightly as mouse thinks, slow blink, 2D animation.`
+- **Scene 3 Motion**: `Mouse breathing slowly while sleeping, peaceful, 2D animation.`
 
-### Step 2: Animation (Image-to-Video)
-*Upload the image from the previous step and use these motion prompts.*
-
-- **Scene 1 Motion**: `The mouse blinks slowly and looks down at the empty plate with a sigh, subtle tail twitch, 2D animation style.`
-- **Scene 2 Motion**: `The mouse's whiskers twitch slightly as it thinks, slow blink, gentle head tilt, 2D animation style.`
-- **Scene 3 Motion**: `The mouse's round body rises and falls slowly with gentle breathing, peaceful sleep, 2D animation style.`
-
-### Step 3: ElevenLabs (Voiceover)
+### Step 3: Hinglish Voiceover Script
 
 - **Character (Mouse)**:
-  - **Script**: "Hmm… I’m too lazy to go to the kitchen for more cheese."
-  - **Voice Suggestion**: Search for 'Pippin' or 'Junior' (High-pitched, cute, youthful).
-  - **Settings**: Stability 40%, Clarity 75%.
-
+  - **Script**: "Hmm… Kitchen jaake aur cheese laane ke liye main bohot lazy hoon."
+  - *(Translation: Hmm... I'm too lazy to go to the kitchen and bring more cheese.)*
 - **Narrator**:
-  - **Script**: "One day, the little mouse decided to stay lazy forever."
-  - **Voice Suggestion**: Search for 'Marcus' or 'George' (Warm, storytelling, calm).
-  - **Settings**: Stability 50%, Clarity 50%.
+  - **Script**: "Ek din, little mouse ne decide kiya ki woh hamesha ke liye lazy rahega."
+  - *(Translation: One day, the little mouse decided that he would stay lazy forever.)*

@@ -1,0 +1,15 @@
+{
+    "style": "2d_cartoon",
+    "aspect_ratio": "9:16",
+    "language": "hinglish",
+    "tools": {
+        "storyboard": "free_storyboard_web_app (e.g., Clipfly / Boords free tier)",
+        "video":      "free_video_model (e.g., Pika Labs / Haiper via API)",
+        "tts":        "free_tts_hindi_english (e.g., crikk.com / Speechactors)"
+    },
+    "guidelines": {
+        "character_consistency": true,
+        "max_duration_seconds": 45,
+        "output_dir": "./output"
+    }
+}
