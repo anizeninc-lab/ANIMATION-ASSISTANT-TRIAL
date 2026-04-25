@@ -4,19 +4,28 @@ import { useState } from 'react';
 export default function Home() {
   const [script, setScript] = useState('');
   const [status, setStatus] = useState('idle');
-  const [videoUrl, setVideoUrl] = useState('');
+  const [logs, setLogs] = useState('');
+  const [isPreview, setIsPreview] = useState(false);
 
-  const generateVideo = async () => {
+  const runProject = async () => {
     setStatus('processing');
+    setLogs('Initializing production engine...\n');
     try {
-      const resp = await fetch('http://localhost:5000/api/generate', {
+      const resp = await fetch('http://localhost:5000/api/run-project', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ script, style: '2d_cartoon', aspectRatio: '9:16', voice: 'male' })
+        body: JSON.stringify({
+          projectPath: 'projects/the-lazy-mouse',
+          preview: isPreview
+        })
       });
       const data = await resp.json();
-      setVideoUrl(`http://localhost:5000${data.videoUrl}`);
-      setStatus('completed');
+      if (data.status === 'success') {
+        setLogs(data.logs);
+        setStatus('completed');
+      } else {
+        setStatus('error');
+      }
     } catch (err) {
       console.error(err);
       setStatus('error');
@@ -48,25 +57,41 @@ export default function Home() {
           </select>
         </div>
 
+        <div className="flex items-center gap-2 mb-4">
+          <input
+            type="checkbox"
+            id="preview"
+            checked={isPreview}
+            onChange={(e) => setIsPreview(e.target.checked)}
+          />
+          <label htmlFor="preview">Preview Mode (First 2 scenes only)</label>
+        </div>
+
         <button
-          onClick={generateVideo}
+          onClick={runProject}
           disabled={status === 'processing'}
           className="w-full bg-blue-600 text-white py-3 rounded-md font-bold hover:bg-blue-700 disabled:bg-blue-300"
         >
-          {status === 'processing' ? '⚙️ Generating...' : '🚀 Generate Video'}
+          {status === 'processing' ? '⚙️ Processing Engine...' : '🚀 Run Animation Engine'}
         </button>
       </div>
 
+      <div className="mt-8 max-w-2xl">
+        <h3 className="font-bold mb-2">Live Production Logs</h3>
+        <pre className="bg-black text-green-400 p-4 rounded-md overflow-x-auto h-64 text-sm font-mono border border-gray-700 shadow-inner">
+          {logs || "Waiting for job start..."}
+        </pre>
+      </div>
+
       {status === 'completed' && (
-        <div className="mt-8 p-6 bg-green-50 border border-green-200 rounded-lg max-w-2xl">
-          <p className="font-bold text-green-700 mb-2">✅ Video Generated Successfully!</p>
-          <a
-            href={videoUrl}
-            download
-            className="inline-block bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700"
-          >
-            📥 Download Final Video
-          </a>
+        <div className="mt-8 p-6 bg-green-50 border border-green-200 rounded-lg max-w-2xl flex justify-between items-center">
+          <div>
+            <p className="font-bold text-green-700">✅ Production Successful!</p>
+            <p className="text-sm text-green-600 italic">Outputs saved to: /projects/the-lazy-mouse/</p>
+          </div>
+          <button className="bg-gray-800 text-white px-4 py-2 rounded hover:bg-gray-900 transition-colors">
+            📂 Open Project Folder
+          </button>
         </div>
       )}
     </main>

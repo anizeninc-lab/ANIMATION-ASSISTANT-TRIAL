@@ -1,0 +1,21 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Run Full Stack Studio",
+            "type": "shell",
+            "command": "npm run dev:studio",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "Install All Dependencies",
+            "type": "shell",
+            "command": "npm run install:all",
+            "group": "build"
+        }
+    ]
+}
