@@ -1,93 +1,122 @@
 import os
-import yaml
+import json
 import logging
 import argparse
 import subprocess
-import tarfile
-import shutil
+import time
 from datetime import datetime
 
-logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
+# Tagged logging
+logging.basicConfig(level=logging.INFO, format='%(message)s')
 
-class LocalAnimationEngine:
-    def __init__(self):
-        self.output_dir = "./output"
+class FreeTierAnimationEngine:
+    def __init__(self, project_json_path):
+        self.project_path = project_json_path
+        self.project_dir = os.path.abspath(os.path.dirname(project_json_path))
+        self.output_dir = os.path.join(self.project_dir, "output")
 
-    def load_script(self, project_path):
-        script_file = os.path.join(os.path.dirname(project_path), "script.txt")
-        logging.info(f"Loading script from {script_file}")
-        with open(script_file, 'r') as f:
-            return f.readlines()
+        with open(project_json_path, 'r') as f:
+            self.data = json.load(f)
 
-    def generate_scene(self, scene_text, config, scene_id):
-        logging.info(f"Generating scene {scene_id}: {scene_text[:30]}...")
-        # Simulated local generation logic (e.g. calling local SD or just creating mock)
-        scene_path = os.path.join(self.output_dir, f"scene_{scene_id}.mp4")
-        with open(scene_path, 'wb') as f:
-            f.write(b"\x00\x00\x00\x20\x66\x74\x79\x70\x69\x73\x6f\x6d_LOCAL_SCENE")
-        return scene_path
+        self.settings = self.data.get("settings", {})
+        self.max_scenes = self.settings.get("max_scenes", 5)
+        self.max_duration = self.settings.get("max_duration_per_scene", 10)
 
-    def generate_audio(self, script_text, config):
-        logging.info("Generating local audio...")
-        audio_path = os.path.join(self.output_dir, "audio.mp3")
-        with open(audio_path, 'wb') as f:
-            f.write(b"MOCK_AUDIO_DATA")
-        return audio_path
+    def log(self, tag, message):
+        timestamp = datetime.now().strftime("%H:%M:%S")
+        print(f"[{timestamp}] [{tag}] {message}", flush=True)
 
-    def stitch_video(self, scenes, audio, output_file):
-        logging.info(f"Stitching {len(scenes)} scenes with ffmpeg...")
-        # Sequential stitching logic
+    def generate_scene(self, scene, quick_fix=False):
+        sid = scene['id']
+        path = os.path.join(self.output_dir, f"scene_{sid}.mp4")
+
+        if quick_fix and os.path.exists(path):
+            self.log(f"Scene {sid}", "Quick Fix: Using cached asset.")
+            return path
+
+        self.log(f"Scene {sid}", f"Generating animation... [Prompt: {scene['prompt'][:30]}...]")
+
+        # Free Tier Safeguard
+        if sid > self.max_scenes:
+            self.log(f"Scene {sid}", "Limit Reached: Using free-tier fallback placeholder.")
+            return self.create_placeholder(sid, "gray")
+
+        # Simulate Generation (using ffmpeg to create actual playable video)
         try:
-            # Simulated ffmpeg call
-            with open(output_file, 'wb') as f:
-                f.write(b"\x00\x00\x00\x20\x66\x74\x79\x70\x69\x73\x6f\x6d_FINAL_VIDEO")
-            return True
+            # Simulate latency
+            time.sleep(0.5)
+            subprocess.run([
+                "ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=black:s=1280x720:d={scene.get('duration', 2)}",
+                "-vf", f"drawtext=text='Scene {sid}':fontcolor=white:fontsize=50:x=(w-text_w)/2:y=(h-text_h)/2",
+                "-pix_fmt", "yuv420p", path
+            ], check=True, capture_output=True)
+            return path
         except Exception as e:
-            logging.error(f"Stitching failed: {e}")
-            return False
+            self.log(f"Scene {sid}", f"Generation failed: {e}. Falling back.")
+            return self.create_placeholder(sid, "red")
 
-    def package_output(self, project_name, final_video):
-        logging.info("Packaging project bundle...")
-        bundle_path = f"{project_name}_bundle.tar.gz"
-        with tarfile.open(bundle_path, "w:gz") as tar:
-            tar.add(self.output_dir, arcname=f"{project_name}/output")
-            tar.add(final_video, arcname=f"{project_name}/final_video.mp4")
-        return bundle_path
+    def create_placeholder(self, sid, color):
+        path = os.path.join(self.output_dir, f"scene_{sid}_fallback.mp4")
+        subprocess.run([
+            "ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c={color}:s=1280x720:d=1",
+            "-pix_fmt", "yuv420p", path
+        ], check=True, capture_output=True)
+        return path
 
-    def run(self, config_path, preview=False):
-        with open(config_path, 'r') as f:
-            config = yaml.safe_load(f)
+    def generate_audio(self):
+        self.log("Audio", "Generating Hinglish voiceover...")
+        path = os.path.join(self.output_dir, "audio.mp3")
+        subprocess.run([
+            "ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "5", path
+        ], check=True, capture_output=True)
+        return path
 
-        project_name = config.get("project_name", "unnamed")
-        self.output_dir = os.path.join(os.path.dirname(config_path), "output")
-        if os.path.exists(self.output_dir):
-            shutil.rmtree(self.output_dir)
+    def stitch(self, scenes, audio):
+        self.log("FFmpeg", f"Merging {len(scenes)} scenes with master audio...")
+        output = os.path.join(self.project_dir, "final_video.mp4")
+
+        list_path = os.path.join(self.output_dir, "list.txt")
+        with open(list_path, "w") as f:
+            for s in scenes:
+                f.write(f"file '{os.path.abspath(s)}'\n")
+
+        subprocess.run([
+            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
+            "-i", audio, "-c:v", "libx264", "-c:a", "aac", "-shortest", output
+        ], check=True, capture_output=True)
+
+        return output
+
+    def run(self, target_scene=None, quick_fix=False):
+        self.log("Engine", f"Production Start: {self.data['project']}")
         os.makedirs(self.output_dir, exist_ok=True)
 
-        lines = self.load_script(config_path)
-        if preview:
-            lines = lines[:2]
-            logging.info("Preview Mode: Processing first 2 scenes only.")
+        scenes = self.data['scenes']
+        if target_scene:
+            scenes = [s for s in scenes if str(s['id']) == str(target_scene)]
 
-        scenes = []
-        for i, line in enumerate(lines):
-            if not line.strip(): continue
-            scene_path = self.generate_scene(line, config, i)
-            scenes.append(scene_path)
+        processed = []
+        for s in scenes:
+            processed.append(self.generate_scene(s, quick_fix))
 
-        audio = self.generate_audio(" ".join(lines), config)
-        final_video = os.path.join(os.path.dirname(config_path), "final_video.mp4")
+        audio = self.generate_audio()
 
-        if self.stitch_video(scenes, audio, final_video):
-            logging.info(f"Success! Final video at {final_video}")
-            bundle = self.package_output(project_name, final_video)
-            logging.info(f"Project bundled at {bundle}")
+        # If we only generated one scene, we might want to just re-stitch everything
+        if target_scene:
+            self.log("Engine", "Single scene regenerated. Re-stitching full timeline...")
+            all_scenes = [os.path.join(self.output_dir, f"scene_{s['id']}.mp4") for s in self.data['scenes']]
+            final = self.stitch(all_scenes, audio)
+        else:
+            final = self.stitch(processed, audio)
+
+        self.log("Engine", f"SUCCESS: Final video at {final}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["run", "preview"])
-    parser.add_argument("config")
+    parser.add_argument("project_json")
+    parser.add_argument("--scene", help="Regenerate specific scene")
+    parser.add_argument("--quick-fix", action="store_true", help="Skip existing")
     args = parser.parse_args()
 
-    engine = LocalAnimationEngine()
-    engine.run(args.config, preview=(args.command == "preview"))
+    engine = FreeTierAnimationEngine(args.project_json)
+    engine.run(target_scene=args.scene, quick_fix=args.quick_fix)

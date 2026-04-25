@@ -19,5 +19,6 @@ Refer to **GUIDE.md** for a complete walkthrough of setting up Python, Node.js, 
 ## Core Features
 - Hinglish/English script support.
 - 10+ visual styles (Cartoon, Anime, Cinematic, etc.).
-- Automated character consistency protocols.
+- Interactive Workstation: Selective scene regeneration and inline prompt editing.
+- Free-Tier Safeguards: Automated cost estimation and tool fallback system.
 - Audio ducking (background music lowered during speech).

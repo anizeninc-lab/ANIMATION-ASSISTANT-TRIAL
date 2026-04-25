@@ -1,0 +1,24 @@
+{
+  "project": "the-lazy-mouse",
+  "settings": {
+    "mode": "free_tier_only",
+    "max_scenes": 5,
+    "max_duration_per_scene": 5,
+    "quality": "720p",
+    "voice": "male"
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "prompt": "A tiny brown mouse sitting sadly in front of a giant empty white plate, 2D cartoon style.",
+      "duration": 3,
+      "audio_text": "Hmm... Kitchen jaake aur cheese laane ke liye main bohot lazy hoon."
+    },
+    {
+      "id": 2,
+      "prompt": "A tiny brown mouse curled up and sleeping in the middle of a large empty white plate, 2D cartoon style.",
+      "duration": 5,
+      "audio_text": "Ek din, little mouse ne decide kiya ki woh hamesha ke liye lazy rahega."
+    }
+  ]
+}

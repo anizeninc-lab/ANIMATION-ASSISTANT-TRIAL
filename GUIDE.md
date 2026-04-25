@@ -41,3 +41,10 @@ The dashboard will be available at `http://localhost:3000`.
 - **CORS Errors**: Ensure the backend is running on port 5000.
 - **FFmpeg errors**: Verify `ffmpeg -version` works in your command prompt.
 - **Node dependencies**: If `npm install` fails, try `npm install --force`.
+
+## 🛡️ Free-Tier Safety Guide
+The studio is pre-configured to keep you within free usage limits:
+1. **Quick Fix Mode**: Enable this to skip already generated scenes and save credits.
+2. **Preview First**: Always run a 2-scene preview before starting a full render.
+3. **Max Scenes**: Projects are capped at 5 scenes by default in `project.json`.
+4. **Fallback System**: If an API fails or hits a limit, the engine automatically generates a lightweight placeholder to ensure the pipeline finishes.

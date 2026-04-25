@@ -2,7 +2,7 @@ import streamlit as st
 import os
 import yaml
 import subprocess
-from src.engine import LocalAnimationEngine
+from src.engine import FreeTierAnimationEngine
 
 st.set_page_config(page_title="AI Animation Studio", layout="wide")
 
@@ -39,7 +39,7 @@ if selected_project:
         with open(config_path, 'w') as f:
             yaml.dump(config, f)
 
-        engine = LocalAnimationEngine()
+        engine = FreeTierAnimationEngine(config_path)
         with st.status("Processing Pipeline...", expanded=True) as status:
             st.write("Initializing Engine...")
             engine.run(config_path, preview=preview_mode)

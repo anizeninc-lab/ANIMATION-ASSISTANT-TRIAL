@@ -14,21 +14,43 @@ app.use(express.json());
 const PROJECTS_DIR = path.join(__dirname, '../output');
 if (!fs.existsSync(PROJECTS_DIR)) fs.mkdirSync(PROJECTS_DIR);
 
-app.post('/api/run-project', (req, res) => {
-    const { projectPath, preview } = req.body;
-
-    // Path validation to prevent traversal
+app.get('/api/project', (req, res) => {
+    const projectPath = req.query.path;
     const safePath = path.normalize(projectPath).replace(/^(\.\.(\/|\\|$))+/, '');
-    const configPath = path.join(__dirname, '..', safePath, 'config.yaml');
-    const command = preview ? 'preview' : 'run';
+    const projectJsonPath = path.join(__dirname, '..', safePath, 'project.json');
 
-    console.log(`[Engine] Triggering ${command} for ${configPath}`);
+    if (!fs.existsSync(projectJsonPath)) {
+        return res.status(404).json({ error: "Project not found" });
+    }
 
-    const pythonProcess = spawn('python3', [
-        path.join(__dirname, '../src/engine.py'),
-        command,
-        configPath
-    ]);
+    const data = JSON.parse(fs.readFileSync(projectJsonPath, 'utf8'));
+    res.json(data);
+});
+
+app.post('/api/open-folder', (req, res) => {
+    const { projectPath } = req.body;
+    const safePath = path.normalize(projectPath).replace(/^(\.\.(\/|\\|$))+/, '');
+    const fullPath = path.join(__dirname, '..', safePath);
+
+    console.log(`[UX] Opening folder: ${fullPath}`);
+    // Platform specific folder opening
+    const cmd = process.platform === 'win32' ? 'explorer' : 'open';
+    spawn(cmd, [fullPath]);
+    res.json({ status: 'success' });
+});
+
+app.post('/api/run-project', (req, res) => {
+    const { projectPath, preview, sceneId, quickFix } = req.body;
+    const safePath = path.normalize(projectPath).replace(/^(\.\.(\/|\\|$))+/, '');
+    const projectJsonPath = path.join(__dirname, '..', safePath, 'project.json');
+
+    const args = [path.join(__dirname, '../src/engine.py'), projectJsonPath];
+    if (sceneId) args.push('--scene', sceneId);
+    if (quickFix) args.push('--quick-fix');
+
+    console.log(`[Engine] Executing: python3 ${args.join(' ')}`);
+
+    const pythonProcess = spawn('python3', args);
 
     let output = '';
     pythonProcess.stdout.on('data', (data) => {
