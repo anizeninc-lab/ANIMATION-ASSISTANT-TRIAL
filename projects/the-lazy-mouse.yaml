@@ -1,0 +1,10 @@
+project: "The Lazy Mouse"
+scenes:
+  - scene_id: 1
+    visual: "A small, round, brown mouse sits in front of a big empty cheese plate."
+    dialogue: "Hmm… I’m too lazy to go to the kitchen for more cheese."
+    emotion: "Lazy"
+  - scene_id: 2
+    visual: "The mouse yawns and curls up into a ball in the center of the empty plate, falling fast asleep."
+    dialogue: "One day, the little mouse decided to stay lazy forever."
+    emotion: "Sleepy"
