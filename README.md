@@ -48,3 +48,16 @@ Provide the exact prompts and steps for the specific script provided by the user
 - Prioritize free alternatives over paid ones.
 - Use plain English and avoid unexplained jargon.
 - Suggest only known tools.
+
+## Automation Engine (Dry Run)
+The repository includes a production engine located at `src/engine.py`. This engine orchestrates the pipeline by:
+1. Ingesting script and project configuration.
+2. Breaking down the script into scenes.
+3. Generating assets (simulated in dry-run mode).
+4. Packaging all outputs into a downloadable `.tar.gz` file.
+
+To run a dry-run of the pipeline:
+```bash
+python3 src/engine.py
+```
+The output will be stored in the `./output` directory and bundled into `production_package.tar.gz`.
