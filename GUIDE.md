@@ -1,89 +1,43 @@
-# 🎬 AI Animation Studio: Beginner's Guide
+# 🎬 AI Animation Studio: Full-Stack Setup Guide
 
-Welcome! This guide will help you set up and run your own local AI Animation Studio.
+Follow these steps to set up the complete AI Animation Studio on your local machine.
 
-## 🛠️ 1. Initial Setup
+## 🛠️ 1. Global Requirements
+- **Node.js**: Install the latest LTS version from [nodejs.org](https://nodejs.org/).
+- **Python 3.10+**: Install from [python.org](https://python.org/).
+- **FFmpeg**:
+  - **Mac**: `brew install ffmpeg`
+  - **Windows**: [Download](https://ffmpeg.org/download.html) and add `bin` to Path.
+  - **Linux**: `sudo apt install ffmpeg`
 
-### Install Python & Libraries
-1. Install **Python 3.10+** from [python.org](https://www.python.org/).
-2. Open your terminal or command prompt and run:
+## 🚀 2. Backend Setup (Server)
+1. Open a terminal in the `server/` directory.
+2. Run `npm install` to install dependencies.
+3. Start the backend:
    ```bash
-   pip install -r requirements.txt
+   node index.js
    ```
+The server will run on `http://localhost:5000`.
 
-### Install FFmpeg
-The engine uses **FFmpeg** to stitch video and audio together.
-- **Windows**: [Download here](https://ffmpeg.org/download.html), unzip, and add the `bin` folder to your Path.
-- **Mac**: `brew install ffmpeg`
-- **Linux**: `sudo apt install ffmpeg`
-
-**Verify FFmpeg**: Run `ffmpeg -version` in your terminal. You should see version details.
-
----
-
-## 📂 2. Project Setup
-
-To create a new animation project, create a folder inside the `projects/` directory.
-
-### Folder Structure
-```
-/projects/my-new-animation/
-  ├── script.txt      <-- Your text script (one scene per line)
-  └── config.yaml     <-- Project settings (quality, resolution, voice)
-```
-
-### Config Example (`config.yaml`)
-```yaml
-project_name: "my-animation"
-quality: "high"         # low, medium, or high
-resolution: "1080p"      # 720p or 1080p
-voice: "female"         # male or female
-```
-
----
-
-## 🖥️ 3. Running via UI (Recommended)
-
-The easiest way to run the studio is through the simple web interface.
-
-1. **Launch the UI**:
+## 💻 3. Frontend Setup (Client)
+1. Open a new terminal in the `client/` directory.
+2. Run `npm install`.
+3. Start the development server:
    ```bash
-   streamlit run ui.py
+   npm run dev
    ```
-2. **Select Project**: Use the dropdown to choose your project folder.
-3. **Adjust Settings**: Change quality, resolution, or voice on the fly.
-4. **Preview Mode**: Toggle this to process only the first 2 scenes (great for testing!).
-5. **Run**: Click **🚀 Run Production**. You can watch the progress logs in real-time.
-6. **Download**: Once finished, download buttons for the **Final Video** and **Project Bundle** will appear.
+The dashboard will be available at `http://localhost:3000`.
 
 ---
 
-## ⌨️ 4. Running via CLI (Alternative)
+## 🎬 4. Running the Pipeline
+1. Navigate to the dashboard at `http://localhost:3000`.
+2. Paste your script into the text area.
+3. Select your preferred style (Cartoon, Anime, etc.) and aspect ratio.
+4. Click **🚀 Generate Video**.
+5. Once complete, click the **Download** button to save your MP4.
 
-For power users, you can run the engine directly from the terminal.
-
-- **Full Run**:
-  ```bash
-  python3 src/engine.py run projects/my-project/config.yaml
-  ```
-- **Preview Run**:
-  ```bash
-  python3 src/engine.py preview projects/my-project/config.yaml
-  ```
-
----
-
-## 📦 5. Outputs Explained
-
-- **`final_video.mp4`**: Your finished, stitched animation with audio.
-- **`project_bundle.tar.gz`**: A compressed package containing everything (master video, individual scene clips, and logs).
-- **`/output` Folder**: Located inside your project folder, contains all raw scene-wise assets.
-
----
-
-## ❓ 6. Basic Troubleshooting
-
-- **FFmpeg not detected**: Ensure FFmpeg is installed and added to your system's Environment Variables (Path).
-- **Missing dependencies**: Re-run `pip install -r requirements.txt`.
-- **UI not loading**: Check if another process is using the Streamlit port (default is 8501) or check for Python errors in the terminal.
-- **Scene generation fails**: Ensure your `script.txt` isn't empty and your project folder structure is correct.
+## ❓ Troubleshooting
+- **CORS Errors**: Ensure the backend is running on port 5000.
+- **FFmpeg errors**: Verify `ffmpeg -version` works in your command prompt.
+- **Node dependencies**: If `npm install` fails, try `npm install --force`.

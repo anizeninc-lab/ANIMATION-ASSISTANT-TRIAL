@@ -2,3 +2,12 @@ output/
 *.tar.gz
 __pycache__/
 .DS_Store
+node_modules/
+**/node_modules/
+.next/
+**/ .next/
+dist/
+.env
+**/ .env
+production_package.tar.gz
+production_*.tar.gz

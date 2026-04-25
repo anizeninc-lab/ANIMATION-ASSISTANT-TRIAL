@@ -1,0 +1,12 @@
+import './globals.css'
+export const metadata = {
+  title: 'AI Animation Studio',
+  description: 'Turn scripts into animations instantly',
+}
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  )
+}
