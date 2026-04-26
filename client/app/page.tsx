@@ -1,22 +1,28 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function Home() {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
   const [currentProjectPath, setCurrentProjectPath] = useState('projects/the-lazy-mouse');
-  const [projectData, setProjectData] = useState(null);
+  const [projectData, setProjectData] = useState<any>(null);
   const [status, setStatus] = useState('idle');
   const [logs, setLogs] = useState('');
   const [quickFix, setQuickFix] = useState(false);
-  const [savedScenes, setSavedScenes] = useState([]);
-  const [ideaQueue, setIdeaQueue] = useState([]);
+  const [cloudMode, setCloudMode] = useState(false);
+  const [savedScenes, setSavedScenes] = useState<any[]>([]);
+  const [ideaQueue, setIdeaQueue] = useState<any[]>([]);
   const [exportPath, setExportPath] = useState('');
 
   // New Project Wizard State
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [newProject, setNewProject] = useState({ name: '', story: '', template: 'kids_story' });
 
+  useEffect(() => {
+    fetchProject();
+  }, []);
+
   const fetchProject = async (path = currentProjectPath) => {
-    const resp = await fetch(`http://localhost:5000/api/project?path=${path}`);
+    const resp = await fetch(`${API_URL}/api/project?path=${path}`);
     const data = await resp.json();
     setProjectData(data);
     setCurrentProjectPath(path);
@@ -24,7 +30,7 @@ export default function Home() {
 
   const createProject = async () => {
     setStatus('processing');
-    const resp = await fetch('http://localhost:5000/api/create-project', {
+    const resp = await fetch(`${API_URL}/api/create-project`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -41,21 +47,35 @@ export default function Home() {
     setStatus('idle');
   };
 
-  const runProject = async (sceneId = null) => {
+  const runProject = async (sceneId: any = null) => {
     setStatus('processing');
 
     // Save current UI state to backend before running
     if (projectData) {
-      await fetch('http://localhost:5000/api/update-project', {
+      await fetch(`${API_URL}/api/update-project`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ projectPath: currentProjectPath, scenes: projectData.scenes })
       });
     }
 
+    if (cloudMode) {
+      setLogs("Packaging for Cloud Mode...\n");
+      const resp = await fetch(`${API_URL}/api/export-colab`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectPath: currentProjectPath })
+      });
+      const data = await resp.json();
+      setLogs(logs + `Export Ready! Download here: ${API_URL}${data.downloadUrl}\nThen upload to Colab notebook.`);
+      window.open(`${API_URL}${data.downloadUrl}`, '_blank');
+      setStatus('completed');
+      return;
+    }
+
     setLogs(`Starting ${sceneId ? 'Scene ' + sceneId : 'Full'} Production...\n`);
     try {
-      const resp = await fetch('http://localhost:5000/api/run-project', {
+      const resp = await fetch(`${API_URL}/api/run-project`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -78,14 +98,21 @@ export default function Home() {
   };
 
   const openFolder = (path = currentProjectPath) => {
-    fetch('http://localhost:5000/api/open-folder', {
+    fetch(`${API_URL}/api/open-folder`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ projectPath: path })
     });
   };
 
-  const addToQueue = (idea) => {
+  const toggleApproval = (sceneId: number) => {
+    const newScenes = [...projectData.scenes];
+    const scene = newScenes.find(s => s.id === sceneId);
+    scene.approved = !scene.approved;
+    setProjectData({ ...projectData, scenes: newScenes });
+  };
+
+  const addToQueue = (idea: string) => {
     setIdeaQueue([...ideaQueue, { id: Date.now(), text: idea, status: 'queued' }]);
   };
 
@@ -115,7 +142,7 @@ export default function Home() {
                 controls
                 autoPlay
                 className="w-full h-full"
-                src={`http://localhost:5000/output/${currentProjectPath.split('/').pop()}/final_video.mp4`}
+                src={`${API_URL}/output/${currentProjectPath.split('/').pop()}/final_video.mp4`}
               />
             ) : (
               <p className="text-slate-500 italic">Result will appear here after render</p>
@@ -125,13 +152,25 @@ export default function Home() {
           {/* Scene Timeline */}
           <section className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
             <h3 className="text-lg font-bold mb-4 flex items-center gap-2">📂 Scene Timeline</h3>
-            <button onClick={fetchProject} className="mb-4 text-xs bg-slate-100 px-2 py-1 rounded">Load Scenes</button>
+            <button onClick={() => fetchProject()} className="mb-4 text-xs bg-slate-100 px-2 py-1 rounded">Load Scenes</button>
             <div className="space-y-4">
-              {projectData?.scenes.map(scene => (
+              {projectData?.scenes.map((scene: any) => (
                 <div key={scene.id} className="flex gap-4 p-4 bg-slate-50 rounded-lg border border-slate-100 group">
                   <div className="w-32 h-18 bg-slate-200 rounded-md flex-shrink-0" />
                   <div className="flex-1">
-                    <input className="w-full bg-transparent font-bold mb-1 border-none focus:ring-0" value={`Scene ${scene.id}`} readOnly />
+                    <div className="flex items-center gap-2 mb-1">
+                      <input className="bg-transparent font-bold border-none focus:ring-0 w-20" value={`Scene ${scene.id}`} readOnly />
+                      {scene.quality_score && (
+                         <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">
+                           SCORE: {scene.quality_score}
+                         </span>
+                      )}
+                      {scene.approved && (
+                         <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold uppercase">
+                           Locked
+                         </span>
+                      )}
+                    </div>
                     <textarea
                       className="w-full text-sm text-slate-600 bg-white p-2 rounded border border-slate-200"
                       value={scene.prompt}
@@ -150,10 +189,16 @@ export default function Home() {
                       🔄 Regenerate
                     </button>
                     <button
+                      onClick={() => toggleApproval(scene.id)}
+                      className={`px-4 py-1 rounded-md text-xs font-bold ${scene.approved ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                    >
+                      {scene.approved ? '🔒 Locked' : '🔓 Approve'}
+                    </button>
+                    <button
                       onClick={() => setSavedScenes([...savedScenes, scene])}
                       className="bg-slate-100 text-slate-600 px-4 py-1 rounded-md text-xs font-bold hover:bg-slate-200"
                     >
-                      💾 Save Scene
+                      💾 Archive
                     </button>
                   </div>
                 </div>
@@ -167,14 +212,14 @@ export default function Home() {
           <section className="bg-blue-600 text-white p-6 rounded-xl shadow-lg">
             <h3 className="font-bold mb-2 flex items-center gap-2">⚡ Quick Start</h3>
             <input
-               onKeyDown={(e) => { if(e.key === 'Enter') { addToQueue(e.target.value); e.target.value = ''; }}}
+               onKeyDown={(e: any) => { if(e.key === 'Enter') { addToQueue(e.target.value); e.target.value = ''; }}}
                className="w-full p-2 rounded text-slate-900 text-sm"
                placeholder="Enter story idea..."
             />
             <div className="mt-4 space-y-2">
               {ideaQueue.map(item => (
                 <div key={item.id} className="text-xs bg-blue-500/50 p-2 rounded flex justify-between">
-                  <span className="truncate w-40">{item.text}</span>
+                  <span className="truncate w-40">{item.text as string}</span>
                   <span className="opacity-70 italic">{item.status}</span>
                 </div>
               ))}
@@ -186,6 +231,10 @@ export default function Home() {
               <div className="flex items-center justify-between">
                 <label className="text-sm font-medium">Quick Fix Mode</label>
                 <input type="checkbox" checked={quickFix} onChange={e => setQuickFix(e.target.checked)} />
+              </div>
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium">Cloud Mode (Colab)</label>
+                <input type="checkbox" checked={cloudMode} onChange={e => setCloudMode(e.target.checked)} />
               </div>
               <button
                 onClick={() => runProject()}

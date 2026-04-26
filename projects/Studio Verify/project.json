@@ -1,0 +1,19 @@
+{
+  "project": "Studio Verify",
+  "settings": {
+    "aspect_ratio": "16:9",
+    "resolution": "1920x1080",
+    "voice": "female",
+    "max_duration_per_scene": 10,
+    "prompt_pack": "soft lighting, cartoon animals, bright colors, storybook style",
+    "base_style": "2D Cartoon"
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "prompt": "A test story line.",
+      "duration": 10,
+      "audio_text": "A test story line."
+    }
+  ]
+}

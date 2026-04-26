@@ -4,7 +4,7 @@ const axios = require('axios');
 const path = require('path');
 const fs = require('fs');
 const { v4: uuidv4 } = require('uuid');
-const { spawn } = require('child_process');
+const { spawn, exec } = require('child_process');
 const { generateSrt } = require('./srt_utils');
 
 const app = express();
@@ -88,6 +88,28 @@ app.post('/api/update-project', (req, res) => {
 
     fs.writeFileSync(projectJsonPath, JSON.stringify(data, null, 2));
     res.json({ status: 'success' });
+});
+
+app.post('/api/export-colab', (req, res) => {
+    const { projectPath } = req.body;
+    const safePath = path.normalize(projectPath).replace(/^(\.\.(\/|\\|$))+/, '');
+    const fullPath = path.join(__dirname, '..', safePath);
+    const tarPath = path.join(fullPath, 'colab_project.tar.gz');
+
+    console.log(`[Cloud] Packaging for Colab: ${fullPath}`);
+
+    // Package project.json and any existing output for resume
+    exec(`tar -czf "${tarPath}" -C "${fullPath}" project.json output/`, (err) => {
+        if (err) return res.status(500).json({ error: "Packaging failed" });
+        res.json({ status: 'success', downloadUrl: `/api/download?path=${encodeURIComponent(safePath + '/colab_project.tar.gz')}` });
+    });
+});
+
+app.get('/api/download', (req, res) => {
+    const filePath = req.query.path;
+    const safePath = path.normalize(filePath).replace(/^(\.\.(\/|\\|$))+/, '');
+    const fullPath = path.join(__dirname, '..', safePath);
+    res.download(fullPath);
 });
 
 app.post('/api/run-project', (req, res) => {

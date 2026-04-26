@@ -5,10 +5,78 @@ import argparse
 import subprocess
 import time
 import shutil
+import random
+import requests
 from datetime import datetime
 
 # Tagged logging
 logging.basicConfig(level=logging.INFO, format='%(message)s')
+
+class AssetProvider:
+    """Abstracts real API vs Mock generation"""
+    def __init__(self, settings):
+        self.settings = settings
+        self.mode = os.getenv("STUDIO_MODE", "mock") # "mock" or "real"
+        self.keys = {
+            "pika": os.getenv("PIKA_API_KEY"),
+            "elevenlabs": os.getenv("ELEVENLABS_API_KEY")
+        }
+
+    def generate_video(self, prompt, resolution, duration, path):
+        if self.mode == "real" and self.keys["pika"]:
+            try:
+                self._pika_call(prompt, resolution, duration, path)
+                return path
+            except Exception as e:
+                logging.error(f"[API Error] Pika failed: {e}. Falling back to mock.")
+
+        # Fallback to Mock
+        subprocess.run([
+            "ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=black:s={resolution}:d={duration}",
+            "-vf", f"drawtext=text='{prompt[:30]}...':fontcolor=white:fontsize=30:x=(w-text_w)/2:y=(h-text_h)/2",
+            "-pix_fmt", "yuv420p", path
+        ], check=True, capture_output=True)
+        return path
+
+    def generate_audio(self, text, path, duration):
+        if self.mode == "real" and self.keys["elevenlabs"]:
+            try:
+                self._eleven_call(text, path)
+                return path
+            except Exception as e:
+                logging.error(f"[API Error] ElevenLabs failed: {e}. Falling back to mock.")
+
+        # Fallback to Mock (Dynamic Duration)
+        subprocess.run([
+            "ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", str(duration), path
+        ], check=True, capture_output=True)
+        return path
+
+    def _pika_call(self, prompt, resolution, duration, path):
+        """Placeholder for Pika Art API integration"""
+        logging.info(f"Connecting to Pika for: {prompt[:30]}...")
+        # Example POST request structure:
+        # response = requests.post("https://api.pika.art/v1/generate",
+        #    headers={"Authorization": f"Bearer {self.keys['pika']}"},
+        #    json={"prompt": prompt, "aspect_ratio": "16:9", "duration": duration}
+        # )
+        # data = response.json()
+        # video_url = data['video_url']
+        # with open(path, 'wb') as f: f.write(requests.get(video_url).content)
+        time.sleep(2) # Simulate API latency
+        raise NotImplementedError("Pika API Key found but SDK/Implementation is pending. Using fallback.")
+
+    def _eleven_call(self, text, path):
+        """Placeholder for ElevenLabs API integration"""
+        logging.info(f"Connecting to ElevenLabs for voiceover...")
+        # Example:
+        # response = requests.post(f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}",
+        #    headers={"xi-api-key": self.keys['elevenlabs']},
+        #    json={"text": text}
+        # )
+        # with open(path, 'wb') as f: f.write(response.content)
+        time.sleep(1)
+        raise NotImplementedError("ElevenLabs API Key found but implementation pending. Using fallback.")
 
 class FreeTierAnimationEngine:
     def __init__(self, project_json_path):
@@ -22,6 +90,7 @@ class FreeTierAnimationEngine:
         self.settings = self.data.get("settings", {})
         self.max_scenes = self.settings.get("max_scenes", 5)
         self.max_duration = self.settings.get("max_duration_per_scene", 10)
+        self.provider = AssetProvider(self.settings)
 
     def log(self, tag, message):
         timestamp = datetime.now().strftime("%H:%M:%S")
@@ -30,6 +99,16 @@ class FreeTierAnimationEngine:
     def generate_scene(self, scene, quick_fix=False):
         sid = scene['id']
         path = os.path.join(self.output_dir, f"scene_{sid}.mp4")
+
+        # Quality Gate Check
+        score = scene.get("quality_score", 0)
+        if score > 0:
+            self.log(f"Scene {sid}", f"Quality Score: {score}/100")
+
+        # Scene Approval Check
+        if scene.get("approved") and os.path.exists(path):
+            self.log(f"Scene {sid}", "LOCKED: Scene is approved, skipping regeneration.")
+            return path
 
         if quick_fix and os.path.exists(path):
             self.log(f"Scene {sid}", "Quick Fix: Using cached asset.")
@@ -49,17 +128,14 @@ class FreeTierAnimationEngine:
 
         # Platform-based Resolution logic
         res = self.settings.get("resolution", "1280x720")
+        dur = scene.get('duration', 4)
 
-        # Simulate Generation (using ffmpeg to create actual playable video)
         try:
-            # Simulate latency
-            time.sleep(0.5)
-            subprocess.run([
-                "ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=black:s={res}:d={scene.get('duration', 2)}",
-                "-vf", f"drawtext=text='Scene {sid} ({res})':fontcolor=white:fontsize=50:x=(w-text_w)/2:y=(h-text_h)/2",
-                "-pix_fmt", "yuv420p", path
-            ], check=True, capture_output=True)
-            return path
+            video_path = self.provider.generate_video(full_prompt, res, dur, path)
+            # Simulated Quality Analysis
+            if not scene.get("quality_score"):
+                scene["quality_score"] = random.randint(70, 95)
+            return video_path
         except Exception as e:
             self.log(f"Scene {sid}", f"Generation failed: {e}. Falling back.")
             return self.create_placeholder(sid, "red")
@@ -72,13 +148,11 @@ class FreeTierAnimationEngine:
         ], check=True, capture_output=True)
         return path
 
-    def generate_audio(self):
-        self.log("Audio", "Generating Hinglish voiceover...")
+    def generate_audio(self, total_duration):
+        self.log("Audio", f"Generating Hinglish voiceover ({total_duration}s)...")
         path = os.path.join(self.output_dir, "audio.mp3")
-        subprocess.run([
-            "ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "5", path
-        ], check=True, capture_output=True)
-        return path
+        full_text = " ".join([s['audio_text'] for s in self.data['scenes']])
+        return self.provider.generate_audio(full_text, path, total_duration)
 
     def stitch(self, scenes, audio):
         self.log("FFmpeg", f"Merging {len(scenes)} scenes with master audio...")
@@ -125,6 +199,8 @@ class FreeTierAnimationEngine:
         os.makedirs(self.output_dir, exist_ok=True)
 
         scenes = self.data['scenes']
+        total_duration = sum([s.get('duration', 4) for s in scenes])
+
         if target_scene:
             scenes = [s for s in scenes if str(s['id']) == str(target_scene)]
 
@@ -132,7 +208,11 @@ class FreeTierAnimationEngine:
         for s in scenes:
             processed.append(self.generate_scene(s, quick_fix))
 
-        audio = self.generate_audio()
+        audio = self.generate_audio(total_duration)
+
+        # Save updated quality scores back to project.json
+        with open(self.project_path, 'w') as f:
+            json.dump(self.data, f, indent=2)
 
         # If we only generated one scene, we might want to just re-stitch everything
         if target_scene:
