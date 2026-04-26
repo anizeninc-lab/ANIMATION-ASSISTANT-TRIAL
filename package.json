@@ -4,6 +4,7 @@
   "scripts": {
     "frontend": "cd client && npm run dev",
     "backend": "cd server && node index.js",
+    "test:studio": "node scripts/test_studio.js",
     "dev:studio": "concurrently \"npm run backend\" \"npm run frontend\"",
     "install:all": "npm install && cd client && npm install && cd ../server && npm install"
   },
