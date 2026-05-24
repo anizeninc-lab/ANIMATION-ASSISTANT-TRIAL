@@ -1,0 +1,28 @@
+# Automated Index Options Trading System
+
+## Overview
+This system is a modular, event-driven algorithmic trading platform designed specifically for Indian Index Options (NIFTY/BANKNIFTY).
+
+## Core Principles
+- **Backtest-to-Live Parity**: The same strategy logic runs in all environments.
+- **Reliability First**: Multi-feed failover and strict risk management.
+- **Separation of Concerns**: Strategy logic is decoupled from execution and broker adapters.
+
+## Architecture
+- `core/`: Unified data models using Pydantic.
+- `data/`: Multi-feed handling, normalization, and replay.
+- `strategy/`: Abstract base class for strategies.
+- `engine/`: The event-driven runner and decision aggregation layer.
+- `execution/`: Order and position management.
+- `risk/`: Pre-trade checks and circuit breakers.
+- `utils/`: Structured logging and Redis-based monitoring.
+
+## Safety Checklist
+1. **Heartbeat Check**: Ensure at least 2/3 market data feeds are active.
+2. **Circuit Breaker**: Check if the max drawdown limit is correctly set in `config.json`.
+3. **Connectivity**: Verify Redis and Database connectivity before starting the engine.
+4. **Order Reconciliation**: Ensure the Order Manager reconciles with the broker status on startup.
+5. **Kill Switch**: Familiarize with the emergency shutdown procedure.
+
+## AI Research Workflow
+The system generates structured, JSON-formatted logs that are optimized for AI consumption. Use `research/workflow.py` to ingest these logs for automated post-trade analysis and hypothesis testing.

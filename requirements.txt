@@ -1,3 +1,6 @@
-streamlit
-pyyaml
-requests
+pydantic>=2.0.0
+pytest
+redis
+pandas
+pymongo
+python-dotenv
