@@ -27,6 +27,17 @@ The system includes a real-time dashboard built with Streamlit.
   - Data feed health status.
   - System-wide emergency shutdown control.
 
+## Broker Setup
+The system supports multiple brokers via an adapter pattern.
+### ICICI Direct Breeze
+1. Obtain `API Key` and `Secret Key` from ICICI Direct Breeze portal.
+2. Generate a `Session Token` daily.
+3. Update `.env.quant` with these credentials.
+### Upstox
+1. Register an app on the Upstox Developer portal.
+2. Obtain `API Key`, `Secret Key`, and `Access Token`.
+3. Update `.env.quant`.
+
 ## Safety Checklist
 1. **Heartbeat Check**: Ensure at least 2/3 market data feeds are active.
 2. **Circuit Breaker**: Check if the max drawdown limit is correctly set in `config.json`.

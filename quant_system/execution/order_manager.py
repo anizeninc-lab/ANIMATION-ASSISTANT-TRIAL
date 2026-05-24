@@ -26,7 +26,7 @@ class OrderManager:
         self.orders[order_id] = order
 
         if self.broker:
-            broker_id = self.broker.place(request)
+            broker_id = self.broker.place_order(request)
             order.broker_order_id = broker_id
             order.status = OrderStatus.OPEN
 
@@ -37,7 +37,7 @@ class OrderManager:
             order = self.orders[order_id]
             if order.status in [OrderStatus.OPEN, OrderStatus.PENDING]:
                 if self.broker:
-                    self.broker.cancel(order.broker_order_id)
+                    self.broker.cancel_order(order.broker_order_id)
                 order.status = OrderStatus.CANCELLED
 
     def on_broker_update(self, broker_order_id: str, status: OrderStatus, filled_qty: int):

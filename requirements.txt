@@ -6,3 +6,5 @@ pymongo
 python-dotenv
 streamlit
 plotly
+breeze-connect
+upstox-python-sdk
