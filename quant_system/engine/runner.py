@@ -5,6 +5,7 @@ from quant_system.execution.order_manager import OrderManager
 from quant_system.execution.position_manager import PositionManager
 from quant_system.risk.manager import RiskManager
 from quant_system.engine.decision_layer import DecisionLayer
+from quant_system.utils.monitor import SystemMonitor
 import logging
 
 class TradingEngine(StrategyContext):
@@ -18,8 +19,10 @@ class TradingEngine(StrategyContext):
         self.position_manager = PositionManager()
         self.risk_manager = RiskManager(config.get("risk", {}))
         self.decision_layer = DecisionLayer(config.get("decision", {}))
+        self.monitor = SystemMonitor()
         self.pending_signals: List[Signal] = []
         self.logger = logging.getLogger("TradingEngine")
+        self.monitor.update_system_status("RUNNING")
 
     # --- StrategyContext Implementation ---
     def get_positions(self) -> List[Position]:
@@ -46,6 +49,11 @@ class TradingEngine(StrategyContext):
 
         # 3. Process signals if any
         self._process_signals()
+
+        # 4. Update Monitor
+        self.monitor.update_pnl(self.risk_manager.total_pnl)
+        self.monitor.update_positions(self.get_positions())
+        self.monitor.update_orders(self.get_open_orders())
 
     def on_fill(self, fill: Fill):
         self.position_manager.update_with_fill(fill)

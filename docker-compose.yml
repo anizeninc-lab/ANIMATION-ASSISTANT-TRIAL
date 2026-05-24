@@ -12,6 +12,16 @@ services:
       - redis
       - mongo
 
+  dashboard:
+    build: .
+    command: streamlit run quant_system/dashboard/app.py
+    ports:
+      - "8501:8501"
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+
   redis:
     image: redis:alpine
     ports:

@@ -2,6 +2,7 @@ import time
 import logging
 from typing import List, Callable, Dict
 from datetime import datetime, timedelta
+from quant_system.utils.monitor import SystemMonitor
 
 class FeedSource:
     def __init__(self, name: str):
@@ -23,6 +24,7 @@ class DataHandler:
         self.primary_feed = feed_configs[0]['name']
         self.callbacks: List[Callable] = []
         self.logger = logging.getLogger("DataHandler")
+        self.monitor = SystemMonitor()
 
     def register_callback(self, callback: Callable):
         self.callbacks.append(callback)
@@ -55,5 +57,7 @@ class DataHandler:
     def monitor_feeds(self):
         """Background loop to monitor feed health."""
         for name, feed in self.feeds.items():
-            if not feed.check_health():
+            is_healthy = feed.check_health()
+            if not is_healthy:
                 self.logger.error(f"Feed {name} heartbeat lost!")
+            self.monitor.update_feed_status(name, is_healthy)

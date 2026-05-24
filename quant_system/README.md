@@ -16,6 +16,16 @@ This system is a modular, event-driven algorithmic trading platform designed spe
 - `execution/`: Order and position management.
 - `risk/`: Pre-trade checks and circuit breakers.
 - `utils/`: Structured logging and Redis-based monitoring.
+- `dashboard/`: Streamlit application for real-time visualization.
+
+## Dashboard
+The system includes a real-time dashboard built with Streamlit.
+- **Access**: Once the docker-compose stack is up, the dashboard is available at `http://localhost:8501`.
+- **Features**:
+  - Live P&L tracking.
+  - Position and Order book monitoring.
+  - Data feed health status.
+  - System-wide emergency shutdown control.
 
 ## Safety Checklist
 1. **Heartbeat Check**: Ensure at least 2/3 market data feeds are active.
