@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  trading_engine:
+    build: .
+    volumes:
+      - .:/app
+    environment:
+      - REDIS_HOST=redis
+      - DB_URL=mongodb://mongo:27017
+    depends_on:
+      - redis
+      - mongo
+
+  dashboard:
+    build: .
+    command: streamlit run quant_system/dashboard/app.py
+    ports:
+      - "8501:8501"
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"

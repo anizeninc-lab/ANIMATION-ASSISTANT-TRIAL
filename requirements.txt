@@ -1,3 +1,10 @@
+pydantic>=2.0.0
+pytest
+redis
+pandas
+pymongo
+python-dotenv
 streamlit
-pyyaml
-requests
+plotly
+breeze-connect
+upstox-python-sdk
