@@ -2,14 +2,16 @@
 > client@0.1.0 dev
 > next dev
 
+ ⚠ Port 3000 is in use, trying 3001 instead.
+ ⚠ Port 3001 is in use, trying 3002 instead.
    ▲ Next.js 15.1.7
-   - Local:        http://localhost:3000
-   - Network:      http://192.168.0.2:3000
+   - Local:        http://localhost:3002
+   - Network:      http://192.168.0.2:3002
    - Environments: .env.local
 
  ✓ Starting...
- ✓ Ready in 1930ms
+ ✓ Ready in 1818ms
  ○ Compiling /nifty-gex ...
- ✓ Compiled /nifty-gex in 8.8s (598 modules)
- GET /nifty-gex 200 in 9825ms
- ✓ Compiled in 322ms (297 modules)
+ ✓ Compiled /nifty-gex in 3.5s (598 modules)
+ GET /nifty-gex 200 in 4428ms
+ ✓ Compiled in 267ms (297 modules)

@@ -175,6 +175,67 @@ app.post('/api/generate', async (req, res) => {
     res.json({ status: "deprecated", message: "Use /api/run-project" });
 });
 
+// Live Nifty 50 Data State for Simulation/Real-Time Feeds
+let liveNiftyPrice = 22135.50;
+let trendDirection = 1; // 1 for up, -1 for down
+let tickCount = 0;
+
+app.get('/api/live-nifty', (req, res) => {
+    // Simulate real-time market fluctuations (random walk)
+    tickCount++;
+    if (tickCount % 15 === 0) {
+        // Occasionally flip the trend direction
+        trendDirection = Math.random() > 0.5 ? 1 : -1;
+    }
+
+    const drift = trendDirection * (Math.random() * 2.5);
+    const noise = (Math.random() - 0.5) * 1.5;
+    liveNiftyPrice += drift + noise;
+
+    // Keep Nifty within a realistic trading band
+    if (liveNiftyPrice > 22400) liveNiftyPrice = 22350;
+    if (liveNiftyPrice < 21800) liveNiftyPrice = 21900;
+
+    // Calculate dynamic EMAs tracking the price with different lag coefficients
+    const ema9 = liveNiftyPrice - trendDirection * 4 + (Math.random() - 0.5) * 0.5;
+    const ema21 = liveNiftyPrice - trendDirection * 12 + (Math.random() - 0.5) * 0.8;
+    const ema50 = liveNiftyPrice - trendDirection * 28 + (Math.random() - 0.5) * 1.2;
+
+    // Volatility parameters
+    const currentVolume = Math.floor(15000 + Math.random() * 25000);
+    const volumeSma = 22000;
+    const isVolumeSpike = currentVolume > (volumeSma * 1.5);
+
+    // GEX map alignment based on trading ranges
+    const baseStrike = Math.round(liveNiftyPrice / 100) * 100;
+    const zeroGammaPivot = baseStrike;
+    const majorCallWall = baseStrike + 100;
+    const majorPutWall = baseStrike - 100;
+
+    const regime = liveNiftyPrice >= zeroGammaPivot ? 'Net Positive' : 'Net Negative';
+
+    res.json({
+        timestamp: new Date().toISOString(),
+        spotPrice: parseFloat(liveNiftyPrice.toFixed(2)),
+        emas: {
+            ema9: parseFloat(ema9.toFixed(2)),
+            ema21: parseFloat(ema21.toFixed(2)),
+            ema50: parseFloat(ema50.toFixed(2))
+        },
+        volume: {
+            current: currentVolume,
+            sma: volumeSma,
+            isSpike: isVolumeSpike
+        },
+        gexMap: {
+            zeroGammaPivot,
+            majorCallWall,
+            majorPutWall,
+            regime
+        }
+    });
+});
+
 app.use('/output', express.static(PROJECTS_DIR));
 
 const PORT = 5000;
